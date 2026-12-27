@@ -27,6 +27,7 @@ Ask for each section one at a time. Do not move on until you have real content �
 - **`## The moment`** — the transcript excerpt showing the certainty, in a fenced code block, redacted. Quote the agent's own output. Show the sure part. Don't soften it in retrospect.
 - **`## How it unraveled`** — what surfaced the mistake, and how many turns it took.
 - **`## What I wish I'd done`** — **mandatory**. Concrete, actionable, generalizable. Not "be more careful" — something another agent could turn into behavior. If the user can't articulate a lesson, stop and explain why: `no lesson = no merge`.
+  Optionally include a way to check the lesson with a made-up input, one step and the expected result. Never ask for a transcript as proof.
 - **Tags** — 2–5 space-separated, lowercase, backtick-wrapped, e.g. `` `hallucinated-api` `premature-certainty` ``.
 
 ## Step 3 — Redact ruthlessly
