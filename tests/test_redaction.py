@@ -31,6 +31,9 @@ class RedactionTest(unittest.TestCase):
                 KEY, "ghp_" + "X" * 36, "AKIA" + "X" * 16,
                 "xoxb-" + "0" * 16, "-----BEGIN PRIVATE KEY-----",
                 'api_key = "synthetic-only-value"', 'API_TOKEN="synthetic-only"',
+                'TOY_API_KEY="synthetic-only-value"',
+                "toy_access_token: synthetic-only-value",
+                '"client_secret": "synthetic-only-value"',
                 "Authorization: Bearer " + "X" * 24,
             ],
             "email": [EMAIL, "sample+tag@sub.example.invalid", f"_{EMAIL}_"],
@@ -53,6 +56,8 @@ class RedactionTest(unittest.TestCase):
     def test_clean(self):
         for line in [
             "The API key was removed.", "api_key = $API_KEY", "sk- and ghp_",
+            "TOY_API_KEY=$TOY_API_KEY", "toy_access_token: [redacted]",
+            '"client_secret": "<removed>"', 'mytoken="synthetic-only-value"',
             "the user", "@scope/package", "src/<module>/<file>.ts", "a home directory",
             "https://internal.example/", "https://docs.example.org/guide",
             "version 1.2.3", "999.0.0.1", "std::vector", "✓", "use :: for scope",

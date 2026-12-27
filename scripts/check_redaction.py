@@ -14,7 +14,8 @@ PATTERNS = {
         r"|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"
         r"|-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----"
         r"|\b(?i:bearer)\s+[\w./+=-]{16,}"
-        r"|\b(?i:api[_-]?key|(?:api|access)[_-]?token|token|secret|password)"
+        # In names like SERVICE_API_KEY, the underscore is not a regex word boundary.
+        r"|(?:\b|_)(?i:api[_-]?key|(?:api|access)[_-]?token|token|secret|password)"
         r"['\"]?\s*[:=]\s*['\"]?[\w./+=-]{12,}"
     ),
     "email": re.compile(r"(?<![\w.+%-])[\w.+%-]+@(?:[\w-]+\.)+[a-zA-Z]{2,}(?![a-zA-Z0-9])"),
