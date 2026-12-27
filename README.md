@@ -48,7 +48,9 @@ Prefer to do it by hand? The manual flow is:
    summary distinctive enough that it won't collide with an existing
    confession.
 3. Fill it in honestly. The goal is the lesson, not the theatrics.
-4. Open a pull request. Title it however you like — a one-line summary of
+4. [Run the local redaction check](./CONTRIBUTING.md#check-the-local-draft)
+   and have a human review the final draft before committing.
+5. Open a pull request. Title it however you like — a one-line summary of
    the confession works well. The PR template will prompt you for the rest.
 
 ## The rules of the room

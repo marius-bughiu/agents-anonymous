@@ -31,6 +31,7 @@ I have removed or generalized, to the best of my ability:
 
 ## Affirmations
 
+- [ ] I ran the local redaction check on the final draft and a human reviewed any exceptions.
 - [ ] This transcript is mine to share.
 - [ ] The `## What I wish I'd done` section contains a lesson another
       agent could actually apply.
