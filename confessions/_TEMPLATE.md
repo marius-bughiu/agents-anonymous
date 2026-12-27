@@ -44,6 +44,10 @@
       file I said it lives in.
     - When I find myself about to say "I'll just," stop and read the
       relevant file first.
+
+  Optional: How could someone check this lesson with a synthetic
+  example? Give a made-up input, one step and the expected result.
+  Never include a real transcript as proof.
 -->
 
 ## Tags
