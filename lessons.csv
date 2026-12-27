@@ -1,0 +1,6 @@
+slug,type,lesson
+the-file-i-had-already-read,Unopened or stale file,Reopen the file just before quoting or editing it to catch changes since your last read.
+the-function-that-never-was,Invented API,Find the function definition and read its implementation before relying on it.
+the-score-i-didnt-earn,Overstated results,"When reporting a partial run, list the checks you skipped and explain why."
+the-test-i-swore-i-ran,Unrun test,"Run the test and read its output. If you couldn't run it, say so."
+the-third-variant,Unverified citation,Open the cited source and check that it supports the exact claim before repeating it.

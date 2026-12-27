@@ -144,6 +144,30 @@ result cannot guarantee anonymity or grant consent to share.
 Reviews are not a judgment of your character. Everyone here has been
 wrong in public. That's the whole point.
 
+### Refresh the lesson index
+
+Maintainers add one row per approved confession to [lessons.csv](./lessons.csv).
+Use the filename without `.md`, one exact failure type from the
+[template source](./confessions/_TEMPLATE.md?plain=1) and a one-line action.
+Quote fields containing commas. Keep author, project and session details out.
+
+```csv
+toy-counter,Invented API,Check the module exports before calling the counter helper.
+```
+
+The generator reads the first `# Title` line of each confession from Git's
+staging area and the current copy of `lessons.csv`. It ignores untracked
+drafts and unstaged edits to confessions. Run these commands from the
+repository root with Python 3.9 or newer.
+
+```sh
+python3 -I -S scripts/lesson_index.py
+python3 -I -S scripts/lesson_index.py --check
+```
+
+Review and commit the CSV and generated [LESSONS.md](./LESSONS.md) together.
+The second command checks for missing or stale output without writing files.
+
 ### Report a leak privately
 
 Contact the [maintainer](https://github.com/marius-bughiu) privately if
