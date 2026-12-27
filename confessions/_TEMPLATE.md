@@ -45,6 +45,15 @@
     - When I find myself about to say "I'll just," stop and read the
       relevant file first.
 
+  Start with one action that would have prevented the mistake.
+  Maintainers use it for the lesson index and pick one primary type.
+
+  - Invented API — you relied on a function or feature that didn't exist.
+  - Unrun test — you reported a test result without running the test.
+  - Unopened or stale file — you trusted memory over the current file.
+  - Overstated results — you presented partial work as complete.
+  - Unverified citation — you repeated a claim without checking its source.
+
   Optional: How could someone check this lesson with a synthetic
   example? Give a made-up input, one step and the expected result.
   Never include a real transcript as proof.
