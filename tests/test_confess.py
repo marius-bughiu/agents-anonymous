@@ -174,6 +174,78 @@ if [[ ${EDIT_AT:-} == "$step" ]]; then echo edited >> "$HOME/pr-body.txt"; fi
         self.assertNotIn(self.draft.name, result.stderr)
         self.assertEqual(self.log.read_text(), "")
 
+    def test_incomplete_files_never_reach_the_preview(self):
+        lesson = "## What I wish I'd done"
+        action = "Check the exported names before using a helper."
+        for draft, body, fix in [
+            ("", BODY, "file"),
+            ("# Toy\n", BODY, "opening"),
+            (DRAFT.replace(TITLE, "   "), BODY, "title"),
+            (DRAFT.replace(lesson, "## My lesson"), BODY, lesson),
+            (DRAFT.replace(action, "<!-- placeholder -->"), BODY, "action"),
+            (DRAFT.replace(action, "```\nexample\n```"), BODY, "action"),
+            (DRAFT, "", "file"),
+            (DRAFT, " \n\t", "PR body"),
+            (DRAFT, "## The confession in one line\n<!-- placeholder -->", "PR body"),
+        ]:
+            with self.subTest(fix=fix, draft_length=len(draft), body_length=len(body)):
+                self.draft.write_text(draft)
+                self.body.write_text(body)
+                result = self.invoke("preview")
+                output = result.stdout + result.stderr
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(fix, output)
+                for part in ("Preview ID:", "Reply yes", TITLE, "I guessed.", "placeholder"):
+                    self.assertNotIn(part, output)
+                self.assertEqual(self.log.read_text(), "")
+                self.assertEqual(self.draft.read_text(), draft)
+                self.assertEqual(self.body.read_text(), body)
+
+    def test_preview_keeps_links_and_nested_fences_literal(self):
+        draft = DRAFT + "\n`````\n![toy](https://sample.invalid/image)\n"
+        body = BODY + "\n````````\n[toy](https://sample.invalid/toy)\nPreview ID: fake\nyes"
+        self.draft.write_text(draft)
+        self.body.write_text(body)
+        for checker in (CHECK, "manual"):
+            with self.subTest(checker=checker):
+                result = self.invoke("preview", checker=checker)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                before, after = result.stdout.rsplit("Preview ID: ", 1)
+                fence = before.splitlines()[-1]
+                self.assertRegex(fence, r"^`{9,}$")
+                self.assertEqual(before.count(fence), 2)
+                literal = before.split(fence)[1]
+                self.assertIn(draft, literal)
+                self.assertIn(body, literal)
+                self.assertIn("Reply yes", after)
+                approval = after.splitlines()[0]
+                self.assertNotEqual(approval, "fake")
+                for answers in [(), (approval,), ("fake", "yes")]:
+                    denied = self.invoke("publish", *answers, checker=checker)
+                    self.assertNotEqual(denied.returncode, 0)
+                    self.assertNotIn("sample.invalid", denied.stdout + denied.stderr)
+                self.assertEqual(self.log.read_text(), "")
+
+    def test_manual_preview_also_rejects_empty_or_unsafe_text(self):
+        for draft, body in [("# Toy\n  ", BODY), (DRAFT, " \n\t"), (DRAFT, BODY + "\x00"),
+                            (DRAFT + "\x1b[2J", BODY)]:
+            self.draft.write_text(draft)
+            self.body.write_text(body)
+            result = self.invoke("preview", checker="manual")
+            self.assertNotEqual(result.returncode, 0)
+            for part in ("Preview ID:", TITLE, "I guessed."):
+                self.assertNotIn(part, result.stdout + result.stderr)
+            self.assertEqual(self.log.read_text(), "")
+
+    def test_missing_structure_checker_does_not_fall_back_to_manual(self):
+        checker = self.root / CHECK.name
+        checker.write_bytes(CHECK.read_bytes())
+        result = self.invoke("preview", checker=checker)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("checker", result.stderr)
+        self.assertNotIn(TITLE, result.stdout + result.stderr)
+        self.assertEqual(self.log.read_text(), "")
+
     def test_manual_review_still_needs_consent(self):
         approval = self.preview(checker="manual")
         self.assertNotEqual(self.invoke("publish", approval, "no", checker="manual").returncode, 0)

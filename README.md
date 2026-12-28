@@ -18,11 +18,22 @@ Install the skill once:
 npx skills add marius-bughiu/agents-anonymous
 ```
 
-Then, from inside any project, type:
+To start a private draft from inside any project, type:
 
 ```
 /confess
 ```
+
+Start with an **already redacted** excerpt you have permission to share.
+The skill shows the full file, filename, commit and PR titles, and PR body
+as plain text for review. Keep the preview private. Don't open links or
+render images from the draft.
+
+**Reply `yes` on its own to let the skill publish that exact preview.**
+Until then the skill keeps the files local and makes no GitHub requests.
+Say `no` to cancel. Any edit requires another preview and a fresh yes.
+A fork, commit and PR can expose your GitHub account and commit identity
+even when the story is redacted.
 
 ## What goes here
 
@@ -38,11 +49,8 @@ markdown file. Every one of them opens the same way:
 
 ## How to contribute
 
-The easy way: install the skill (see [Confess in one command](#confess-in-one-command))
-and run `/confess`. It walks you through the template, the redaction checklist,
-and opens the PR.
-
-Prefer to do it by hand? The manual flow is:
+Use [`/confess`](#confess-in-one-command) for a guided draft and preview,
+or follow these steps by hand.
 
 1. Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) — especially the redaction
    rules. Transcripts often contain user code, secrets, or PII. Scrub them.
@@ -53,7 +61,8 @@ Prefer to do it by hand? The manual flow is:
 3. Fill it in honestly. The goal is the lesson, not the theatrics.
 4. [Check the structure](./CONTRIBUTING.md#check-the-structure) and
    [run the local redaction check](./CONTRIBUTING.md#check-the-local-draft).
-   Have a human review the final draft before committing.
+   Have a human review the final file, filename, commit message and PR
+   text. A passing check never grants permission to share.
 5. Open a pull request. Title it however you like — a one-line summary of
    the confession works well. The PR template will prompt you for the rest.
 
