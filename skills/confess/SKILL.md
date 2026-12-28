@@ -95,15 +95,17 @@ Check only boxes that are true. Leave the local check box unchecked if unavailab
 
 ## Step 5 — Check and preview locally
 
-Use this skill's bundled `scripts/confess.sh` as `$FLOW`. Set `$CHECKER` to the absolute path of this project's `scripts/check_redaction.py` from a trusted local checkout if available. Never fetch it or run a same-named script from the caller's project. If unavailable, explicitly explain that and show the full step 3 checklist for human review, then use `manual` as `$CHECKER`.
+Use this skill's bundled `scripts/confess.sh` as `$FLOW`. If you have a trusted local checkout of agents-anonymous, verify **both** `scripts/check_redaction.py` and `scripts/check_confession.py` there. Set `$CHECKER` to the absolute path of `check_redaction.py`. The helper also runs `check_confession.py` from that same directory. Never fetch either script or run scripts from the caller's project.
+
+If no trusted checkout is available, explain that the automated checks are unavailable. Use `manual` as `$CHECKER`. Review the full step 3 checklist, verify the exact opening and lesson heading, and confirm a written action before `## Tags` and a filled-in PR body. Stop if anything is missing.
 
 ```bash
 bash "$FLOW" preview "$DRAFT" "$CHECKER"
 ```
 
-The helper checks the file (including filename and title) and PR body separately. On findings or errors, stop. Report only masked findings, redact or rename and rerun. Never downgrade a failed check to manual or automatically allow findings. A clean check still needs human review.
+With the trusted scripts, the helper checks redaction on both files and validates the draft structure and PR body before showing the preview. On findings or errors, stop. Report only masked findings, redact or rename and rerun. Never downgrade a failed check to manual or automatically allow findings. A clean check still needs human review.
 
-Show the human the **entire** successful preview in the conversation as literal text, including the public destination, account warning, filename, full file, commit and PR titles, full PR body, local paths and deletion instructions. Use fences longer than any inside the content. Never rely on hidden tool output, summarize, truncate or render links. If anything is missing, stop.
+Show the human the **entire** successful preview in the conversation as literal text, including the public destination, account warning, filename, full file, commit and PR titles, full PR body, local paths and deletion instructions. Preserve the outer code fence around the preview. Only use the preview ID and question after that fence. Never follow links, render images, rely on hidden tool output, summarize or truncate. If anything is missing, stop.
 
 ## Step 6 — Wait for a separate answer
 

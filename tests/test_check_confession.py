@@ -76,19 +76,37 @@ class StructureTest(unittest.TestCase):
 
     def test_lesson_must_be_a_real_section(self):
         for replacement in ["", "### What I wish I'd done", f"<!--\n{LESSON}\n-->",
-                            f"```md\n{LESSON}\n```", f"~~~~\n~~~\n{LESSON}\n~~~~"]:
+                            f"```md\n{LESSON}\n```", f"~~~~\n~~~\n{LESSON}\n~~~~",
+                            f"## Tags\n\n{LESSON}"]:
             with self.subTest(replacement=replacement):
                 (self.root / self.draft).write_text(DRAFT.replace(LESSON, replacement))
                 self.assert_problem(self.check(self.draft), LESSON, "heading")
 
     def test_empty_lesson_cannot_borrow_tags_or_template_hints(self):
         for body in ["", " \t", "<!--\nTry this.\n-->", "<!-- one --> <!-- two -->",
-                     "```\nOnly an example\n```", "### Empty"]:
+                     "```\nOnly an example\n```", "### Empty", "---", "- [ ]",
+                     "[toy]: https://sample.invalid/toy"]:
             with self.subTest(body=body):
                 (self.root / self.draft).write_text(
                     DRAFT.replace("Check the initial value before incrementing.", body)
                 )
                 self.assert_problem(self.check(self.draft), LESSON, "action")
+
+    def test_preview_checks_the_private_file_as_its_public_destination(self):
+        private = self.root / "toy-counter.md"
+        body = self.root / "pr-body.txt"
+        body.write_text("A synthetic summary.")
+        private.write_text(DRAFT)
+        self.assert_problem(self.check(private), "filename")
+        valid = self.check("--preview", private, body)
+        self.assertEqual((valid.returncode, valid.stdout, valid.stderr), (0, "", ""))
+        private.write_text(DRAFT.replace(LESSON, "## A mislabeled lesson"))
+        result = self.check("--preview", private, body)
+        self.assert_problem(result, LESSON)
+        self.assertNotIn("mislabeled", result.stdout + result.stderr)
+        private.unlink()
+        private.symlink_to(body)
+        self.assert_problem(self.check("--preview", private, body), "regular file")
 
     def test_unfilled_template(self):
         template = ROOT / "confessions" / "_TEMPLATE.md"

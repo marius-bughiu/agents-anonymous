@@ -47,26 +47,44 @@ unchanged() {
 }
 
 if [[ $checker != manual ]]; then
-    [[ $checker == /* && -f $checker && ! -L $checker ]] || stop "Check the local checker path."
+    # Both scripts must come from the same trusted checkout.
+    structure=${checker%/*}/check_confession.py
+    [[ $checker == /*/check_redaction.py && -f $checker && ! -L $checker &&
+       -f $structure && ! -L $structure ]] || stop "Check both local checker paths."
     python3 -I -S "$checker" -- "$draft"
     python3 -I -S "$checker" -- "$body"
+    python3 -I -S "$structure" --preview "$draft" "$body"
 else
     echo "Manual review only. Complete the full redaction checklist before approval."
 fi
-IFS= read -r heading < "$draft"
-title=${heading#\# }
-[[ $heading == "# "?* ]] || stop "Expected a title on the first line."
+# Read to EOF, preserving trailing newlines. Finding a NUL means binary input.
+if IFS= read -r -d '' draft_text < "$draft" || IFS= read -r -d '' body_text < "$body"; then
+    stop "Use text files without binary data."
+fi
 unchanged
+heading=${draft_text%%$'\n'*}
+title=${heading#\# }
+[[ $heading == "# "* && $title == *[![:space:]]* ]] || stop "Expected a title on the first line."
+[[ $draft_text == *$'\n'*[![:space:]]* ]] ||
+    stop "Write the confession below the title."
+[[ $body_text == *[![:space:]]* ]] || stop "Write a PR body with a one-line summary."
 
 if [[ $action == preview ]]; then
+    # Fence the exact text we show, including nested Markdown links and images.
+    fence='```'
+    for text in "$draft" "$body" "$draft_text" "$body_text"; do
+        [[ $text != *$'\033'* ]] || stop "Remove terminal escape characters before preview."
+        while [[ $text == *"$fence"* ]]; do fence+=$fence; done
+    done
+    printf '%s\n' "$fence"
     printf 'Public PR: %s (fork and branch %s)\n' "$repo" "$branch"
     echo "Your GitHub account and commit identity may be public. Redaction does not guarantee anonymity."
     printf 'File: confessions/%s\n' "$file"
-    cat "$draft"
+    printf '%s' "$draft_text"
     printf '\nPR title: %s\nCommit title: %s\nPR body:\n' "$title" "$title"
-    cat "$body"
-    printf '\n'
+    printf '%s\n' "$body_text"
     local_files
+    printf '%s\n' "$fence"
     unchanged
     printf 'Preview ID: %s\n' "$id"
     echo 'Publish exactly this version? Reply yes to publish, or no to cancel.'
